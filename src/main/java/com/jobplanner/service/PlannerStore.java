@@ -142,8 +142,14 @@ public class PlannerStore {
         adjustAvailableCash(userId, effect);
     }
 
+    // 양수 = 가용자금에서 빠지는 금액, 음수 = 가용자금에 더해지는 금액. 지출은 "가용자금에서
+    // 차감하기" 체크박스로 선택하지만(이미 반영된 과거 지출과 구분하기 위해), 수입에는 그런
+    // 체크박스 UI 자체가 없다(TransactionFormPanel 참고) - 그래서 수입은 무조건 반영한다.
     private long deductionEffect(FinanceTransactionType type, long amount, boolean deductFromAvailableCash) {
-        return type == FinanceTransactionType.expense && deductFromAvailableCash ? amount : 0;
+        if (type == FinanceTransactionType.expense) {
+            return deductFromAvailableCash ? amount : 0;
+        }
+        return -amount;
     }
 
     private void adjustAvailableCash(String userId, long delta) {
@@ -188,7 +194,9 @@ public class PlannerStore {
     }
 
     private FinancialRecord record(FinancialRecordEntity value) {
-        return new FinancialRecord(value.getUserId(), value.getMonth(), value.getSpend(), value.getBill(), value.getBalance(), value.getCreditScore(), value.getIncome());
+        // 수기 입력된 구버전 월별 금융 기록에는 카테고리별 세부 지출이 없다 - 0으로 둔다
+        // (가계부 거래 기반 집계는 PlannerService.monthlyRecordsFromTransactions 참고).
+        return new FinancialRecord(value.getUserId(), value.getMonth(), value.getSpend(), value.getBill(), value.getBalance(), value.getCreditScore(), value.getIncome(), 0, 0, 0, 0, 0);
     }
 
     private FinanceTransaction transaction(FinanceTransactionEntity value) {

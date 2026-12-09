@@ -16,7 +16,19 @@ public record PlanAnalysis(
         List<MonthlyCashFlow> monthlyCashFlows,
         String guide,
         boolean guidePersonalized,
-        int guideContextCount
+        int guideContextCount,
+        List<SpendingImpact> spendingImpacts,
+        Long personalBaselineSpend,
+        List<CategoryComparison> categoryComparison,
+        boolean currentMonthEstimated,
+        long expectedMonthlyIncome,
+        String incomeSource,
+        List<PastBalance> pastBalances,
+        List<BalanceBand> balanceBands,
+        Long recentIncomeMin,
+        Long recentIncomeMax,
+        boolean incomeVolatile,
+        List<SpendHighlight> bigSpends
 ) {
 }
 
